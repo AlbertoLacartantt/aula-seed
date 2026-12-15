@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -36,9 +37,10 @@ async def registrar_peticion(request: Request, call_next):
             ruta.path if ruta else "desconocida",
             estado,
             (time.perf_counter() - inicio) * 1000,
-        )
+        )      
 
 
+VERSION = os.environ.get("AULA_VERSION", "desarrollo")
 PLAN = cargar_plan("PLAN-2024")
 VENTANA = VentanaMatricula(inicio="2026-09-01T00:00:00", fin="2026-09-30T23:59:59")
 EXPEDIENTES: dict = {}
@@ -67,7 +69,8 @@ def _momento(texto: str | None) -> str:
 
 @app.get("/salud")
 def salud():
-    return {"estado": "ok", "momento": datetime.now(timezone.utc).isoformat()}
+    return {"estado": "ok", "version": VERSION,
+            "momento": datetime.now(timezone.utc).isoformat()}
 
 
 @app.post("/matriculas", status_code=201)
